@@ -1,0 +1,6 @@
+.project
+/.settings
+project_tree_struture.txt
+/database
+/src/main/webapp/templates
+/target
