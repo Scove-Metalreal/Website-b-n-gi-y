@@ -29,7 +29,6 @@ public class UpdateCartServlet extends HttpServlet {
             boolean success = cartService.updateItemQuantity(user.getId(), productDetailId, newQuantity);
             
             if(success) {
-                // Lưu thông báo vào session
                 session.setAttribute("successMessage", "Cập nhật giỏ hàng thành công!");
             } else {
                 session.setAttribute("errorMessage", "Cập nhật thất bại. Số lượng tồn kho không đủ.");

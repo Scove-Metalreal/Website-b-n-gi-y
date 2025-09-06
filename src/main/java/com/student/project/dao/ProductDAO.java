@@ -17,7 +17,6 @@ public class ProductDAO implements IProductDAO {
     @Override
     public List<Product> findLatestProducts(int limit) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            // Sử dụng HQL để lấy các sản phẩm, sắp xếp theo ngày tạo mới nhất
             String hql = "FROM Product p ORDER BY p.createdAt DESC";
             List<Product> products = session.createQuery(hql, Product.class)
                                             .setMaxResults(limit) // Giới hạn số lượng kết quả
@@ -37,7 +36,6 @@ public class ProductDAO implements IProductDAO {
     @Override
     public Product findById(long id) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            // Phương thức get() của Hibernate là cách đơn giản và hiệu quả nhất để lấy một đối tượng bằng khóa chính.
             return session.get(Product.class, id);
         } catch (Exception e) {
             e.printStackTrace();
@@ -52,7 +50,7 @@ public class ProductDAO implements IProductDAO {
             String hql = "FROM ProductDetail pd WHERE pd.product.id = :productId";
             List<ProductDetail> details = session.createQuery(hql, ProductDetail.class)
                                                 .setParameter("productId", productId)
-                                                .setMaxResults(1) // Chỉ lấy 1 kết quả
+                                                .setMaxResults(1)
                                                 .getResultList();
             return details.isEmpty() ? null : details.get(0);
         } catch (Exception e) {
@@ -185,7 +183,6 @@ public class ProductDAO implements IProductDAO {
     @Override
     public List<Product> searchProducts(String keyword, Long brandId, Long categoryId, Double minPrice, Double maxPrice, Integer size, String color, String status, int page, int pageSize) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            // Sử dụng DISTINCT để tránh trùng lặp sản phẩm khi JOIN
             StringBuilder hql = new StringBuilder("SELECT DISTINCT p FROM Product p JOIN p.productDetails pd WHERE p.isDeleted = false");
 
             if (keyword != null && !keyword.trim().isEmpty()) {

@@ -46,5 +46,5 @@ public interface IOrderDAO {
      */
     long countBySearch(String keyword, String paymentMethod, String paymentStatus, String deliveryStatus);
     
-    List<Order> findByUserId(Long userId); // Thêm phương thức này
+    List<Order> findByUserId(Long userId);
 }

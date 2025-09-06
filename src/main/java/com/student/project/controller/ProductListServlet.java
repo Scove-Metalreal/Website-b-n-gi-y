@@ -36,7 +36,7 @@ public class ProductListServlet extends HttpServlet {
         String maxPriceStr = req.getParameter("maxPrice");
         String sizeStr = req.getParameter("size");
         String color = req.getParameter("color");
-        String status = req.getParameter("status"); // Sẽ mặc định là ACTIVE bên dưới
+        String status = req.getParameter("status"); 
 
         String pageStr = req.getParameter("page");
         String pageSizeStr = req.getParameter("pageSize");
@@ -99,7 +99,7 @@ public class ProductListServlet extends HttpServlet {
         req.setAttribute("maxPrice", maxPrice);
         req.setAttribute("selectedSize", size);
         req.setAttribute("selectedColor", color);
-        req.setAttribute("selectedStatus", status); // Dù hardcode ACTIVE, vẫn nên truyền
+        req.setAttribute("selectedStatus", status);
         
         // Trả dữ liệu cho view
         req.getRequestDispatcher("/views/product-listing.jsp").forward(req, resp);

@@ -2,22 +2,44 @@
 <!DOCTYPE hibernate-configuration PUBLIC
         "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
         "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<!-- Cấu hình chính cho Hibernate. -->
 <hibernate-configuration>
+    <!-- Định nghĩa một SessionFactory. Trong hầu hết các ứng dụng, chỉ có một SessionFactory được sử dụng. -->
     <session-factory>
+        <!-- Cấu hình kết nối cơ sở dữ liệu -->
+        <!-- Tên lớp driver JDBC cho MySQL. -->
         <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+		<!-- URL kết nối tới cơ sở dữ liệu MySQL. -->
+        <!-- shoe_store_db là tên cơ sở dữ liệu. -->
+        <!-- useSSL=false tắt SSL để tránh các vấn đề về chứng chỉ trong môi trường phát triển. -->
+        <!-- allowPublicKeyRetrieval=true cho phép client lấy khóa công khai từ máy chủ nếu cần (ví dụ: cho các phiên bản MySQL mới hơn). -->
 		<property name="hibernate.connection.url">jdbc:mysql://localhost:3306/shoe_store_db?useSSL=false&amp;allowPublicKeyRetrieval=true</property>
+		<!-- Tên người dùng để kết nối vào cơ sở dữ liệu. -->
 		<property name="hibernate.connection.username">root</property>
+        <!-- Mật khẩu của người dùng cơ sở dữ liệu. -->
         <property name="hibernate.connection.password">1989</property>
 
+        <!-- Kích thước tối đa của pool kết nối. -->
+        <!-- Số lượng kết nối DB tối đa mà Hibernate sẽ duy trì trong pool để tái sử dụng. -->
         <property name="hibernate.connection.pool_size">10</property>
 
+        <!-- Cấu hình Hibernate Dialect -->
+        <!-- Chỉ định dialect của Hibernate cho cơ sở dữ liệu MySQL. -->
+        <!-- Điều này cho phép Hibernate tạo ra các câu lệnh SQL tối ưu cho MySQL. -->
         <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
 
+        <!-- Cấu hình hiển thị SQL -->
+        <!-- Cho phép Hibernate hiển thị tất cả các câu lệnh SQL được tạo ra trên console. Hữu ích cho việc debug. -->
         <property name="show_sql">true</property>
+        <!-- Định dạng các câu lệnh SQL được hiển thị để dễ đọc hơn. -->
         <property name="format_sql">true</property>
 
+        <!-- Cấu hình HBM2DDL (Hibernate Mapping to Data Definition Language) -->
+        <!-- "update" cho phép Hibernate cập nhật schema cơ sở dữ liệu cho phù hợp với các entity đã định nghĩa. -->
+        <!-- Các giá trị khác: "create", "create-drop", "validate", "none". -->
         <property name="hbm2ddl.auto">update</property>
         
+        <!-- Định nghĩa các lớp Entity để Hibernate ánh xạ tới các bảng trong cơ sở dữ liệu -->
         <mapping class="com.student.project.model.User"/>
 		<mapping class="com.student.project.model.Category"/>
 		<mapping class="com.student.project.model.Brand"/>
@@ -29,5 +51,5 @@
 		<mapping class="com.student.project.model.Cart"/>
         <mapping class="com.student.project.model.CartItem"/>
 		                
-        </session-factory>
+    </session-factory>
 </hibernate-configuration>

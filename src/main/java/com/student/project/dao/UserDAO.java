@@ -155,11 +155,8 @@ public class UserDAO implements IUserDAO {
     public void insertUser(User user) {
         Transaction transaction = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            // Bắt đầu một transaction
             transaction = session.beginTransaction();
-            // Lưu đối tượng user
             session.persist(user);
-            // Commit transaction
             transaction.commit();
         } catch (Exception e) {
             if (transaction != null) {

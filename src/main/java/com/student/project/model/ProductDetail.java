@@ -69,6 +69,6 @@ public class ProductDetail {
 	        if (this.product != null) {
 	            return this.product.getPrice();
 	        }
-	        return BigDecimal.ZERO; // Trả về 0 nếu product là null để tránh NullPointerException
+	        return BigDecimal.ZERO;
 	    }
 }

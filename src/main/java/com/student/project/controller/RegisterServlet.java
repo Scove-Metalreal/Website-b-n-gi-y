@@ -38,8 +38,8 @@ public class RegisterServlet extends HttpServlet {
         newUser.setFullName(fullName);
         newUser.setEmail(email);
         newUser.setPhoneNumber(phoneNumber);
-        newUser.setPassword(password); // Lưu ý: Mật khẩu chưa được mã hóa
-        newUser.setRole(Role.USER); // Mặc định vai trò là USER
+        newUser.setPassword(password);
+        newUser.setRole(Role.USER);
         newUser.setCreatedAt(new Timestamp(System.currentTimeMillis()));
 
         // Gọi Service để xử lý

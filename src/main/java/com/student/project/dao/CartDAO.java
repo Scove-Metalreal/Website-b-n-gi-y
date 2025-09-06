@@ -13,7 +13,6 @@ public class CartDAO implements ICartDAO {
 	@Override
 	public Cart findByUserId(Long userId) {
 	    try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-	        // Câu lệnh HQL mới, JOIN FETCH tất cả các cấp
 	        String hql = "FROM Cart c " +
 	                     "LEFT JOIN FETCH c.items item " +
 	                     "LEFT JOIN FETCH item.productDetail pd " +
@@ -24,7 +23,7 @@ public class CartDAO implements ICartDAO {
 	                      .setParameter("userId", userId)
 	                      .uniqueResult();
 	    } catch (NoResultException e) {
-	        return null; // Không tìm thấy là trường hợp bình thường
+	        return null;
 	    } catch (Exception e) {
 	        e.printStackTrace();
 	        return null;

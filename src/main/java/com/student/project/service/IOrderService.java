@@ -18,8 +18,7 @@ public interface IOrderService {
      * @return Đối tượng Order đã được tạo, hoặc null nếu có lỗi.
      * @throws RuntimeException nếu giỏ hàng trống hoặc có lỗi trong quá trình tạo đơn hàng.
      */
-	Order createOrder(Long userId, String consigneeName, String consigneePhone, String consigneeAddress, String paymentMethodStr); // ĐÃ THÊM THAM SỐ paymentMethodStr
-    
+	Order createOrder(Long userId, String consigneeName, String consigneePhone, String consigneeAddress, String paymentMethodStr);
     
     List<Order> getAllOrders(int pageNumber, int pageSize);
     

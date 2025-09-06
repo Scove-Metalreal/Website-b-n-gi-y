@@ -33,7 +33,6 @@ public class ProductDetailServlet extends HttpServlet {
                 req.setAttribute("availableColors", colors);
                 req.setAttribute("availableSizes", sizes);
 
-                // --- LOGIC KIỂM TRA TỒN KHO TẠI ĐÂY (KHÔNG DÙNG AJAX) ---
                 String selectedSizeStr = req.getParameter("selectedSize"); // Lấy giá trị size từ URL (nếu có)
                 String selectedColor = req.getParameter("selectedColor");   // Lấy giá trị color từ URL (nếu có)
                 String requestedQuantityStr = req.getParameter("quantity"); // Lấy số lượng từ URL (nếu có)
@@ -103,14 +102,8 @@ public class ProductDetailServlet extends HttpServlet {
         }
     }
     
-    // Nếu bạn muốn xử lý POST request từ form lựa chọn để tránh thay đổi URL,
-    // bạn có thể làm như sau. Tuy nhiên, nếu bạn chỉ dùng doGet() cho /product-detail,
-    // thì form trong JSP nên có method="get".
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // Có thể gọi lại doGet hoặc xử lý tương tự doGet nhưng sau đó redirect
-        // Để tránh trùng lặp code, tốt nhất là biến form trong JSP thành method="get"
-        // và chỉ dùng doGet().
         doGet(req, resp);
     }
 }

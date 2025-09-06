@@ -28,7 +28,6 @@ public class HomeController extends HttpServlet {
     private IBrandService brandService = new BrandService();
     private ICategoryService categoryService = new CategoryService();
 
- // File: HomeController.java
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {

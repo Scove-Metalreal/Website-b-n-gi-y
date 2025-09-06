@@ -8,7 +8,7 @@ import java.util.Set;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "orders") // "order" là từ khóa trong SQL, nên dùng "orders"
+@Table(name = "orders")
 public class Order {
 
     @Id

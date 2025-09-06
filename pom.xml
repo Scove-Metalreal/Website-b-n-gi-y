@@ -1,26 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Định nghĩa Project Object Model (POM) cho dự án Maven. -->
+<!-- POM là file cấu hình trung tâm trong Maven, mô tả dự án và cách xây dựng nó. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <!-- Chỉ định phiên bản của mô hình POM được sử dụng. Luôn là 4.0.0 cho các dự án Maven hiện đại. -->
   <modelVersion>4.0.0</modelVersion>
+  
+  <!-- Thông tin định danh dự án (Project Identification) -->
+  <!-- groupId: Định danh duy nhất cho tổ chức hoặc dự án. -->
   <groupId>com.student</groupId>
+  <!-- artifactId: Tên duy nhất của dự án trong groupId. -->
   <artifactId>PRJ321x_Assignment03_phuongtnfx35576funix.edu.vn</artifactId>
+  <!-- version: Phiên bản hiện tại của dự án. "SNAPSHOT" chỉ ra rằng đây là một phiên bản đang phát triển. -->
   <version>0.0.1-SNAPSHOT</version>
+  <!-- packaging: Loại gói đầu ra của dự án. "war" chỉ ra rằng đây là một ứng dụng web. -->
   <packaging>war</packaging>
+  
+  <!-- Cấu hình quá trình build (xây dựng) dự án. -->
   <build>
+    <!-- Định nghĩa các thư mục tài nguyên (resources) của dự án. -->
     <resources>
         <resource>
+            <!-- Đường dẫn đến thư mục chứa các file tài nguyên. -->
             <directory>src/main/resources</directory>
+            <!-- Loại trừ các file cụ thể khỏi quá trình đóng gói (nếu có). -->
             <excludes>
             </excludes>
         </resource>
       </resources>
   
+    <!-- Định nghĩa các plugin Maven được sử dụng trong quá trình build. -->
     <plugins>
+      <!-- Plugin để biên dịch mã nguồn Java. -->
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.13.0</version>
         <configuration>
+          <!-- Chỉ định phiên bản Java (JDK) để biên dịch mã nguồn. -->
           <release>23</release>
         </configuration>
       </plugin>
+      <!-- Plugin để tạo file WAR (Web Application Archive) từ dự án web. -->
       <plugin>
         <artifactId>maven-war-plugin</artifactId>
         <version>3.2.3</version>
@@ -28,18 +47,24 @@
     </plugins>
   </build>
   
+<!-- Định nghĩa các thư viện phụ thuộc (dependencies) của dự án. -->
 <dependencies>
+    <!-- Phụ thuộc Hibernate Core: Thư viện chính cho Hibernate ORM (Object-Relational Mapping). -->
     <dependency>
         <groupId>org.hibernate.orm</groupId>
         <artifactId>hibernate-core</artifactId>
-        <version>6.4.4.Final</version> </dependency>
+        <version>6.4.4.Final</version>
+    </dependency>
 
+    <!-- Phụ thuộc MySQL Connector/J: Driver JDBC để kết nối ứng dụng Java với cơ sở dữ liệu MySQL. -->
     <dependency>
         <groupId>com.mysql</groupId>
         <artifactId>mysql-connector-j</artifactId>
         <version>8.2.0</version>
     </dependency>
     
+    <!-- Phụ thuộc Jakarta Servlet API: API cho việc phát triển Servlet và ứng dụng web. -->
+    <!-- scope "provided" chỉ ra rằng thư viện này sẽ được container ứng dụng web (ví dụ: Tomcat) cung cấp tại runtime. -->
     <dependency>
         <groupId>jakarta.servlet</groupId>
         <artifactId>jakarta.servlet-api</artifactId>
@@ -47,12 +72,16 @@
         <scope>provided</scope> 
 	</dependency>
 	
+	<!-- Phụ thuộc Jakarta Servlet JSP JSTL API: API cho JavaServer Pages Standard Tag Library (JSTL). -->
+	<!-- JSTL cung cấp các thẻ tùy chỉnh để thực hiện các tác vụ phổ biến trong JSP. -->
 	<dependency>
 	    <groupId>jakarta.servlet.jsp.jstl</groupId>
 	    <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
 	    <version>3.0.0</version>
 	</dependency>
 	
+	<!-- Phụ thuộc Jakarta Servlet JSP JSTL Implementation: Thư viện triển khai JSTL. -->
+	<!-- Đây là triển khai cụ thể của API JSTL, thường được cung cấp bởi một nhà cung cấp cụ thể (ví dụ: GlassFish). -->
 	<dependency>
 	    <groupId>org.glassfish.web</groupId>
 	    <artifactId>jakarta.servlet.jsp.jstl</artifactId>

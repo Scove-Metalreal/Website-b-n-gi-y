@@ -19,14 +19,14 @@ import com.student.project.model.OrderDetail;
 public class OrderService implements IOrderService {
     private IOrderDAO orderDAO = new OrderDAO();
     private final ICartService cartService = new CartService();
-    private IProductDAO productDAO = new ProductDAO(); // Cần để lấy ProductDetail
+    private IProductDAO productDAO = new ProductDAO();
 
     @Override
     public Order createOrder(Long userId, String consigneeName, String consigneePhone, String consigneeAddress, String paymentMethodStr) {
         // 1. Lấy giỏ hàng của người dùng
         Cart cart = cartService.getCartByUserId(userId);
         if (cart == null || cart.getItems().isEmpty()) {
-            throw new RuntimeException("Giỏ hàng trống hoặc không tồn tại."); // Ném lỗi rõ ràng
+            throw new RuntimeException("Giỏ hàng trống hoặc không tồn tại.");
         }
 
         // 2. Tạo đối tượng Order
@@ -36,7 +36,6 @@ public class OrderService implements IOrderService {
         newOrder.setConsigneePhone(consigneePhone);
         newOrder.setConsigneeAddress(consigneeAddress);
         newOrder.setCreatedAt(new Timestamp(System.currentTimeMillis()));
-        // Cập nhật PaymentMethod từ input của người dùng
         newOrder.setPaymentMethod(PaymentMethod.valueOf(paymentMethodStr)); 
         newOrder.setPaymentStatus("Chưa thanh toán");
         newOrder.setDeliveryStatus("Chờ xác nhận");
@@ -50,10 +49,10 @@ public class OrderService implements IOrderService {
             detail.setPrice(cartItem.getPrice());
             detail.setQuantity(cartItem.getQuantity());
             detail.setTotalAmount(cartItem.getTotalPrice());
-            detail.setOrder(newOrder); // Thiết lập mối quan hệ ngược lại
+            detail.setOrder(newOrder); 
             orderDetails.add(detail);
         }
-        newOrder.setOrderDetails(orderDetails); // Gán Set các OrderDetail vào Order
+        newOrder.setOrderDetails(orderDetails);
 
         // 4. Lưu đơn hàng vào CSDL
         Order createdOrder = null;
@@ -64,7 +63,6 @@ public class OrderService implements IOrderService {
                 cartService.clearCart(userId);
             }
         } catch (Exception e) {
-            // Ghi log lỗi chi tiết hơn
             System.err.println("Error creating order in service: " + e.getMessage());
             e.printStackTrace();
             throw new RuntimeException("Có lỗi xảy ra khi tạo đơn hàng. Vui lòng thử lại sau.", e);
@@ -123,7 +121,6 @@ public class OrderService implements IOrderService {
     @Override
     public Order getOrderByIdForUser(Long orderId, Long userId) {
         Order order = orderDAO.findById(orderId);
-        // Đảm bảo đơn hàng này thuộc về đúng người dùng đang đăng nhập
         if (order != null && order.getUser().getId().equals(userId)) {
             return order;
         }
