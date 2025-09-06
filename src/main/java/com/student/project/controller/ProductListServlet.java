@@ -19,7 +19,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@WebServlet("/products")
+@WebServlet("/products") // URL này sẽ hiển thị danh sách sản phẩm
 public class ProductListServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private IProductService productService = new ProductService();
@@ -36,7 +36,7 @@ public class ProductListServlet extends HttpServlet {
         String maxPriceStr = req.getParameter("maxPrice");
         String sizeStr = req.getParameter("size");
         String color = req.getParameter("color");
-        String status = req.getParameter("status");
+        String status = req.getParameter("status"); // Sẽ mặc định là ACTIVE bên dưới
 
         String pageStr = req.getParameter("page");
         String pageSizeStr = req.getParameter("pageSize");
@@ -49,9 +49,9 @@ public class ProductListServlet extends HttpServlet {
         Integer size = (sizeStr != null && !sizeStr.isEmpty()) ? Integer.parseInt(sizeStr) : null;
 
         int page = (pageStr != null && !pageStr.isEmpty()) ? Integer.parseInt(pageStr) : 1;
-        int pageSize = (pageSizeStr != null && !pageSizeStr.isEmpty()) ? Integer.parseInt(pageSizeStr) : 20;
+        int pageSize = (pageSizeStr != null && !pageSizeStr.isEmpty()) ? Integer.parseInt(pageSizeStr) : 12; // Đặt pageSize mặc định là 12 để có 4 cột x 3 hàng
 
-        // Nếu không truyền status thì mặc định chỉ lấy ACTIVE
+        // Nếu không truyền status thì mặc định chỉ lấy ACTIVE (các sản phẩm đang bán)
         if (status == null || status.trim().isEmpty()) {
             status = "ACTIVE";
         }
@@ -69,6 +69,13 @@ public class ProductListServlet extends HttpServlet {
                 page,
                 pageSize
         );
+        
+        // Lấy tổng số sản phẩm để tính toán phân trang
+        long totalProducts = productService.getTotalProductCountBySearch(
+                keyword, brandId, categoryId, minPrice, maxPrice, size, color, status
+        );
+        int totalPages = (int) Math.ceil((double) totalProducts / pageSize);
+
 
         // Lấy danh sách brands và categories cho bộ lọc
         List<Brand> brands = brandService.getAllBrands();
@@ -78,9 +85,23 @@ public class ProductListServlet extends HttpServlet {
         req.setAttribute("productList", productList);
         req.setAttribute("brands", brands);
         req.setAttribute("categories", categories);
+        
+        // Thông tin phân trang
+        req.setAttribute("currentPage", page);
+        req.setAttribute("totalPages", totalPages);
+        req.setAttribute("pageSize", pageSize);
 
+        // Gửi lại các tham số lọc để giữ trạng thái trên form
+        req.setAttribute("keyword", keyword);
+        req.setAttribute("selectedBrandId", brandId);
+        req.setAttribute("selectedCategoryId", categoryId);
+        req.setAttribute("minPrice", minPrice);
+        req.setAttribute("maxPrice", maxPrice);
+        req.setAttribute("selectedSize", size);
+        req.setAttribute("selectedColor", color);
+        req.setAttribute("selectedStatus", status); // Dù hardcode ACTIVE, vẫn nên truyền
+        
         // Trả dữ liệu cho view
         req.getRequestDispatcher("/views/product-listing.jsp").forward(req, resp);
     }
-
 }

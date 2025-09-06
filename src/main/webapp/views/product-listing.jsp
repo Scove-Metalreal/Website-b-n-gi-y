@@ -20,7 +20,7 @@
             padding: 30px 15px;
         }
 
-        .sidebar {
+        .sidebar { /* Nếu bạn không dùng sidebar thì có thể bỏ CSS này */
             padding: 20px;
             border-right: 1px solid #eee;
             background: #fff;
@@ -38,11 +38,15 @@
         
         .filter-bar {
 		    border: 1px solid #eee;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 		}
 		.filter-bar label {
 		    font-size: 0.9rem;
 		    font-weight: 600;
 		    margin-bottom: 4px;
+            color: #333;
 		}
 
         .product-card {
@@ -74,7 +78,7 @@
         .product-card .card-title {
             font-size: 1rem;
             font-weight: 600;
-            height: 2.5em;
+            height: 2.5em; /* Giới hạn 2 dòng */
             overflow: hidden;
             margin-bottom: 10px;
         }
@@ -90,10 +94,16 @@
             background-color: #f8f9fa;
         }
         .custom-btn {
-	    font-size: 14px;      /* cỡ icon */
-	    padding: 4px 8px;     /* thu nhỏ khoảng padding */
-	    border-radius: 5px;   /* bo góc mềm mại */
-	}
+	        font-size: 14px;      /* cỡ icon */
+	        padding: 4px 8px;     /* thu nhỏ khoảng padding */
+	        border-radius: 5px;   /* bo góc mềm mại */
+	    }
+        .product-list-title {
+            font-weight: 700;
+            color: #1d3557;
+            margin-bottom: 25px;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -172,26 +182,28 @@
 			        </div>
 			
 			        <input type="hidden" name="status" value="ACTIVE">
+                    <input type="hidden" name="pageSize" value="${pageSize}"> <%-- Giữ pageSize --%>
 			    </form>
 			</div>
 
 
-
-            <!-- Content -->
-            <div class="col-lg-9 col-md-8">
-                <h2 class="mb-4">DANH SÁCH SẢN PHẨM</h2>
+            <!-- Main Content Area -->
+            <div class="col-12"> <%-- Không còn sidebar nên col-lg-9 đổi thành col-12 --%>
+                <h2 class="product-list-title"><i class="fa-solid fa-shoe-prints"></i> SẢN PHẨM CỦA CHÚNG TÔI</h2>
                 <div class="row g-4">
                     <c:choose>
                         <c:when test="${not empty productList}">
                             <c:forEach var="product" items="${productList}">
-                                <div class="col-lg-4 col-md-6 col-sm-12">
+                                <div class="col-lg-3 col-md-4 col-sm-6 col-12"> <%-- Sửa thành col-lg-3 để có 4 cột trên màn hình lớn --%>
                                     <div class="card product-card">
                                         <a href="${pageContext.request.contextPath}/product-detail?id=${product.id}">
                                             <c:set var="imageUrl" value="${pageContext.request.contextPath}/templates/shopper/images/product/product-small-empty.png" />
                                             <c:if test="${not empty product.productImages}">
-                                                <c:set var="imageUrl" value="${pageContext.request.contextPath}/templates/shopper/images/product/${product.productImages[0].imageUrl}" />
+                                                <%-- Lấy ảnh đầu tiên nếu có --%>
+                                                <c:set var="imageUrl" value="${pageContext.request.contextPath}/templates/shopper/images/product/${product.productImages.iterator().next().imageUrl}" />
                                             </c:if>
-                                            <img class="card-img-top" src="${imageUrl}" alt="${product.name}">
+                                            <img class="card-img-top" src="${pageContext.request.contextPath}/templates/shopper/images/product/product-01.jpg" alt="${product.name}">
+                                            <%-- <img class="card-img-top" src="${imageUrl}" alt="${product.name}"> --%>
                                         </a>
                                         <div class="card-body">
                                             <h4 class="card-title">
@@ -203,17 +215,17 @@
 										    <!-- Nút chi tiết -->
 										    <a href="${pageContext.request.contextPath}/product-detail?id=${product.id}" 
 										       class="btn btn-secondary btn-sm custom-btn" title="Chi tiết sản phẩm">
-										        <i class="fa fa-info-circle"></i>
+										        <i class="fa fa-info-circle"></i> Xem chi tiết
 										    </a>
+                                            <%-- Hoặc có thể thêm nút Add to Cart trực tiếp ở đây --%>
 										</div>
-
                                     </div>
                                 </div>
                             </c:forEach>
                         </c:when>
                         <c:otherwise>
                             <div class="col-12">
-                                <p class="alert alert-info">Không tìm thấy sản phẩm nào.</p>
+                                <p class="alert alert-info text-center">Không tìm thấy sản phẩm nào với các tiêu chí tìm kiếm này.</p>
                             </div>
                         </c:otherwise>
                     </c:choose>
@@ -221,7 +233,25 @@
 
                 <nav aria-label="Page navigation example" class="mt-4">
                     <ul class="pagination justify-content-center">
-                        <!-- Pagination ở đây -->
+                        <c:if test="${totalPages > 0}">
+                            <c:forEach begin="1" end="${totalPages}" var="i">
+                                <c:url var="pageUrl" value="/products">
+                                    <c:param name="page" value="${i}" />
+                                    <c:param name="pageSize" value="${pageSize}" />
+                                    <c:param name="keyword" value="${keyword}" />
+                                    <c:param name="brandId" value="${selectedBrandId}" />
+                                    <c:param name="categoryId" value="${selectedCategoryId}" />
+                                    <c:param name="minPrice" value="${minPrice}" />
+                                    <c:param name="maxPrice" value="${maxPrice}" />
+                                    <c:param name="size" value="${selectedSize}" />
+                                    <c:param name="color" value="${selectedColor}" />
+                                    <c:param name="status" value="ACTIVE" /> <%-- Luôn giữ status ACTIVE cho trang này --%>
+                                </c:url>
+                                <li class="page-item ${currentPage == i ? 'active' : ''}">
+                                    <a class="page-link" href="${pageUrl}">${i}</a>
+                                </li>
+                            </c:forEach>
+                        </c:if>
                     </ul>
                 </nav>
             </div>

@@ -61,4 +61,15 @@ public interface IProductService {
     List<Integer> findDistinctSizesByProductId(Long productId);
     ProductDetail findByProductIdAndSizeAndColor(Long productId, int size, String color);
     
+    long getTotalProductCountBySearch(
+            String keyword,
+            Long brandId,
+            Long categoryId,
+            Double minPrice,
+            Double maxPrice,
+            Integer size,
+            String color,
+            String status);
+            
+    
 }

@@ -133,4 +133,9 @@ public class ProductService implements IProductService {
     public ProductDetail findByProductIdAndSizeAndColor(Long productId, int size, String color) {
         return productDAO.findProductDetailByProductIdAndSizeAndColor(productId, size, color);
     }
+    
+    @Override
+    public long getTotalProductCountBySearch(String keyword, Long brandId, Long categoryId, Double minPrice, Double maxPrice, Integer size, String color, String status) {
+        return productDAO.countBySearch(keyword, brandId, categoryId, minPrice, maxPrice, size, color, status);
+    }
 }

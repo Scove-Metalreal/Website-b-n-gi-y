@@ -87,4 +87,17 @@ public interface IProductDAO {
     public List<String> findDistinctColors(Long productId);
     public List<Integer> findDistinctSizes(Long productId);
     ProductDetail findProductDetailByProductIdAndSizeAndColor(Long productId, int size, String color);
+    
+    long countBySearch(
+            String keyword,
+            Long brandId,
+            Long categoryId,
+            Double minPrice,
+            Double maxPrice,
+            Integer size,
+            String color,
+            String status
+    );
+    
+    
 }

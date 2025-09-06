@@ -11,7 +11,6 @@ import com.student.project.config.HibernateUtil;
 import com.student.project.model.Product;
 import com.student.project.model.ProductDetail;
 
-//import jakarta.persistence.NoResultException;
 
 public class ProductDAO implements IProductDAO {
 
@@ -280,6 +279,70 @@ public class ProductDAO implements IProductDAO {
         } catch (Exception e) {
             e.printStackTrace();
             return null;
+        }
+    }
+    
+    @Override
+    public long countBySearch(String keyword, Long brandId, Long categoryId, Double minPrice, Double maxPrice, Integer size, String color, String status) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            StringBuilder hql = new StringBuilder("SELECT COUNT(DISTINCT p.id) FROM Product p JOIN p.productDetails pd WHERE p.isDeleted = false");
+            
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                hql.append(" AND lower(p.name) LIKE :keyword");
+            }
+            if (brandId != null) {
+                hql.append(" AND p.brand.id = :brandId");
+            }
+            if (categoryId != null) {
+                hql.append(" AND p.category.id = :categoryId");
+            }
+            if (minPrice != null) {
+                hql.append(" AND p.price >= :minPrice");
+            }
+            if (maxPrice != null) {
+                hql.append(" AND p.price <= :maxPrice");
+            }
+            if (size != null) {
+                hql.append(" AND pd.size = :size");
+            }
+            if (color != null && !color.trim().isEmpty()) {
+                hql.append(" AND pd.color = :color");
+            }
+            if (status != null && !status.trim().isEmpty()) {
+                hql.append(" AND p.status = :status");
+            }
+
+            Query<Long> query = session.createQuery(hql.toString(), Long.class);
+
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                query.setParameter("keyword", "%" + keyword.toLowerCase() + "%");
+            }
+            if (brandId != null) {
+                query.setParameter("brandId", brandId);
+            }
+            if (categoryId != null) {
+                query.setParameter("categoryId", categoryId);
+            }
+            if (minPrice != null) {
+                query.setParameter("minPrice", BigDecimal.valueOf(minPrice));
+            }
+            if (maxPrice != null) {
+                query.setParameter("maxPrice", BigDecimal.valueOf(maxPrice));
+            }
+            if (size != null) {
+                query.setParameter("size", size);
+            }
+            if (color != null && !color.trim().isEmpty()) {
+                query.setParameter("color", color);
+            }
+            if (status != null && !status.trim().isEmpty()) {
+                query.setParameter("status", Product.ProductStatus.valueOf(status.toUpperCase()));
+            }
+
+            return query.uniqueResult();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0;
         }
     }
 }
