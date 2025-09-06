@@ -5,8 +5,8 @@
 <hibernate-configuration>
     <session-factory>
         <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
-        <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/shoe_store_db?useSSL=false</property>
-        <property name="hibernate.connection.username">root</property>
+		<property name="hibernate.connection.url">jdbc:mysql://localhost:3306/shoe_store_db?useSSL=false&amp;allowPublicKeyRetrieval=true</property>
+		<property name="hibernate.connection.username">root</property>
         <property name="hibernate.connection.password">1989</property>
 
         <property name="hibernate.connection.pool_size">10</property>
@@ -26,6 +26,8 @@
 		<mapping class="com.student.project.model.ProductImage"/>
 		<mapping class="com.student.project.model.Order"/>
 		<mapping class="com.student.project.model.OrderDetail"/>
+		<mapping class="com.student.project.model.Cart"/>
+        <mapping class="com.student.project.model.CartItem"/>
 		                
         </session-factory>
 </hibernate-configuration>

@@ -71,5 +71,20 @@ public interface IProductDAO {
      */
     void update(Product product);
     
-    List<Product> searchProducts(String keyword, Long brandId, Long categoryId, String status, int page, int pageSize);
+    List<Product> searchProducts(
+            String keyword,
+            Long brandId,
+            Long categoryId,
+            Double minPrice,
+            Double maxPrice,
+            Integer size,
+            String color,
+            String status,
+            int page,
+            int pageSize
+    );
+    
+    public List<String> findDistinctColors(Long productId);
+    public List<Integer> findDistinctSizes(Long productId);
+    ProductDetail findProductDetailByProductIdAndSizeAndColor(Long productId, int size, String color);
 }

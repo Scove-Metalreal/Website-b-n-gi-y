@@ -36,7 +36,7 @@ public class AdminLoginServlet extends HttpServlet {
         if (user != null && user.getRole() == Role.ADMIN) {
             HttpSession session = req.getSession();
             session.setAttribute("account", user);
-            resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
+            resp.sendRedirect(req.getContextPath() + "/admin/dashboard"); // CHUYỂN HƯỚNG ĐẾN /admin/dashboard
         } else {
             // Nếu sai thông tin hoặc không phải admin -> báo lỗi
             req.setAttribute("error", "Email, mật khẩu không đúng hoặc bạn không có quyền truy cập.");

@@ -1,7 +1,15 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 
-<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm border-bottom">
+<style>
+    .navbar-nav {
+        list-style: none !important;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
     <div class="container d-flex justify-content-between align-items-center">
         <!-- Logo -->
         <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/home">
@@ -25,16 +33,18 @@
             </li>
 
             <!-- Giỏ hàng -->
-            <li class="nav-item mx-3">
-                <a class="nav-link position-relative" href="${pageContext.request.contextPath}/cart">
-                    <i class="fa fa-shopping-cart"></i> Giỏ hàng
-                    <c:if test="${not empty sessionScope.cart.items}">
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                            ${sessionScope.cart.items.size()}
-                        </span>
-                    </c:if>
-                </a>
-            </li>
+            <c:if test="${not empty sessionScope.account}">
+	            <li class="nav-item mx-3">
+	                <a class="nav-link position-relative" href="${pageContext.request.contextPath}/cart">
+	                    <i class="fa fa-shopping-cart"></i> Giỏ hàng
+	                    <c:if test="${not empty sessionScope.cart.items}">
+	                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill">
+	                            ${sessionScope.cart.items.size()}
+	                        </span>
+	                    </c:if>
+	                </a>
+	            </li>
+            </c:if>
 
             <!-- User -->
             <c:choose>

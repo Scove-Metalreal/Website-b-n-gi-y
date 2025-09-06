@@ -1,13 +1,155 @@
 package com.student.project.dao;
 
+import java.util.List;
+
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.query.Query;
 
 import com.student.project.config.HibernateUtil;
 import com.student.project.model.User;
 
+import jakarta.persistence.NoResultException;
+
 public class UserDAO implements IUserDAO {
+    private SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
+
+    @Override
+    public User findById(Long id) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.get(User.class, id);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    @Override
+    public User findByUsername(String username) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            Query<User> query = session.createQuery(
+                "SELECT u FROM User u WHERE u.username = :username", User.class);
+            query.setParameter("username", username);
+            List<User> results = query.getResultList();
+            tx.commit();
+            return results.isEmpty() ? null : results.get(0);
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+
+    @Override
+    public User findByEmail(String email) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            Query<User> query = session.createQuery(
+                "SELECT u FROM User u WHERE u.email = :email", User.class);
+            query.setParameter("email", email);
+            List<User> results = query.getResultList();
+            tx.commit();
+            return results.isEmpty() ? null : results.get(0);
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+
+    @Override
+    public User create(User user) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            session.persist(user);
+            tx.commit();
+            return user;
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+
+    @Override
+    public User update(User user) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            User updated = (User) session.merge(user);
+            tx.commit();
+            return updated;
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+
+    @Override
+    public void delete(Long id) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            User user = session.get(User.class, id);
+            if (user != null) {
+                session.remove(user);
+            }
+            tx.commit();
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            Query<Long> query = session.createQuery(
+                "SELECT COUNT(u) FROM User u WHERE u.username = :username", Long.class);
+            query.setParameter("username", username);
+            Long count = query.getSingleResult();
+            tx.commit();
+            return count > 0;
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+            return false;
+        }
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            Query<Long> query = session.createQuery(
+                "SELECT COUNT(u) FROM User u WHERE u.email = :email", Long.class);
+            query.setParameter("email", email);
+            Long count = query.getSingleResult();
+            tx.commit();
+            return count > 0;
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+            return false;
+        }
+    }
 
     @Override
     public void insertUser(User user) {
@@ -42,17 +184,16 @@ public class UserDAO implements IUserDAO {
     @Override
     public User findByEmailAndPassword(String email, String password) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            // HQL (Hibernate Query Language) để truy vấn đối tượng
-            String hql = "FROM User U WHERE U.email = :email AND U.password = :password";
-            Query<User> query = session.createQuery(hql, User.class);
-            query.setParameter("email", email);
-            query.setParameter("password", password);
-            
-            // uniqueResult() sẽ trả về một đối tượng duy nhất hoặc null
-            return query.uniqueResult();
+            return session.createQuery("FROM User u WHERE u.email = :email AND u.password = :password", User.class)
+                          .setParameter("email", email)
+                          .setParameter("password", password)
+                          .uniqueResult();
+        } catch (NoResultException e) {
+            return null;
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
     }
+
 }

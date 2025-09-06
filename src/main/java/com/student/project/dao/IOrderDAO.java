@@ -5,13 +5,9 @@ import java.util.List;
 import com.student.project.model.Order;
 
 public interface IOrderDAO {
-    /**
-     * Lưu một đơn hàng mới vào cơ sở dữ liệu.
-     * Bao gồm cả việc lưu các chi tiết đơn hàng (order details).
-     * @param order Đối tượng Order cần lưu.
-     * @return ID của đơn hàng vừa được tạo.
-     */
-    Long insertOrder(Order order);
+	
+	Order create(Order order);
+
     
     /**
      * Lấy tất cả đơn hàng với phân trang.
@@ -49,4 +45,6 @@ public interface IOrderDAO {
      * @return Tổng số đơn hàng thỏa mãn.
      */
     long countBySearch(String keyword, String paymentMethod, String paymentStatus, String deliveryStatus);
+    
+    List<Order> findByUserId(Long userId); // Thêm phương thức này
 }

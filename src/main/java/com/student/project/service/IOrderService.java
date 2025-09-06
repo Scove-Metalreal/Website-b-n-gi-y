@@ -7,16 +7,18 @@ import com.student.project.model.Order;
 import com.student.project.model.User;
 
 public interface IOrderService {
-    /**
-     * Tạo và lưu một đơn hàng từ giỏ hàng và thông tin người dùng.
-     * @param user Người dùng đặt hàng (có thể là null nếu là khách vãng lai).
-     * @param cart Giỏ hàng hiện tại.
+    
+	/**
+     * Tạo một đơn hàng mới từ giỏ hàng của người dùng.
+     * @param userId ID của người dùng.
      * @param consigneeName Tên người nhận.
-     * @param consigneePhone SĐT người nhận.
+     * @param consigneePhone Số điện thoại người nhận.
      * @param consigneeAddress Địa chỉ người nhận.
-     * @return Đối tượng Order đã được tạo và lưu.
+     * @param paymentMethodStr Phương thức thanh toán (ví dụ: "COD", "ATM").
+     * @return Đối tượng Order đã được tạo, hoặc null nếu có lỗi.
+     * @throws RuntimeException nếu giỏ hàng trống hoặc có lỗi trong quá trình tạo đơn hàng.
      */
-    Order createOrder(User user, Cart cart, String consigneeName, String consigneePhone, String consigneeAddress);
+	Order createOrder(Long userId, String consigneeName, String consigneePhone, String consigneeAddress, String paymentMethodStr); // ĐÃ THÊM THAM SỐ paymentMethodStr
     
     
     List<Order> getAllOrders(int pageNumber, int pageSize);
@@ -36,4 +38,8 @@ public interface IOrderService {
     List<Order> searchOrders(String keyword, String paymentMethod, String paymentStatus, String deliveryStatus, int pageNumber, int pageSize);
     
     long getTotalOrderCountBySearch(String keyword, String paymentMethod, String paymentStatus, String deliveryStatus);
+    
+    List<Order> getOrdersByUserId(Long userId);
+    Order getOrderByIdForUser(Long orderId, Long userId);
+    boolean cancelOrder(Long orderId, Long userId);
 }

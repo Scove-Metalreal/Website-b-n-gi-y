@@ -1,6 +1,7 @@
 package com.student.project.controller;
 
 import java.io.IOException;
+import java.util.List;
 
 import com.student.project.model.Product;
 import com.student.project.service.IProductService;
@@ -12,7 +13,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@WebServlet(urlPatterns = "/product")
+@WebServlet(urlPatterns = "/product-detail")
 public class ProductDetailServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private IProductService productService = new ProductService();
@@ -20,20 +21,21 @@ public class ProductDetailServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
-            // 1. Lấy id từ parameter của URL
             long id = Long.parseLong(req.getParameter("id"));
-            
-            // 2. Gọi service để lấy thông tin sản phẩm
             Product product = productService.getProductById(id);
-            
-            // 3. Gửi đối tượng product sang cho JSP
-            req.setAttribute("product", product);
-            
-            // 4. Forward đến trang product-detail.jsp
+
+            if (product != null) {
+                List<String> colors = productService.findDistinctColorsByProductId(id);
+                List<Integer> sizes = productService.findDistinctSizesByProductId(id);
+
+                req.setAttribute("product", product);
+                req.setAttribute("availableColors", colors);
+                req.setAttribute("availableSizes", sizes);
+            }
+
             req.getRequestDispatcher("/views/product-detail.jsp").forward(req, resp);
-            
+
         } catch (NumberFormatException e) {
-            // Xử lý trường hợp id không phải là số
             resp.sendRedirect(req.getContextPath() + "/home");
         }
     }

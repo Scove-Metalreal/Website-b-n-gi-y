@@ -2,6 +2,7 @@ package com.student.project.model;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.util.HashSet;
 import java.util.Set;
 
 import jakarta.persistence.*;
@@ -44,7 +45,7 @@ public class Order {
     private Timestamp createdAt;
     
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<OrderDetail> orderDetails;
+    private Set<OrderDetail> orderDetails = new HashSet<>();
 
     public enum PaymentMethod {
         COD, ATM
@@ -137,5 +138,10 @@ public class Order {
 	public void setOrderDetails(Set<OrderDetail> orderDetails) {
 		this.orderDetails = orderDetails;
 	}
+	
+	public void addOrderDetail(OrderDetail detail) {
+        this.orderDetails.add(detail);
+        detail.setOrder(this);
+    }
 
 }

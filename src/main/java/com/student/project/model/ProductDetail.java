@@ -1,5 +1,7 @@
 package com.student.project.model;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -10,7 +12,7 @@ public class ProductDetail {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
@@ -63,5 +65,10 @@ public class ProductDetail {
 		this.quantity = quantity;
 	}
 
-    
+	 public BigDecimal getPrice() {
+	        if (this.product != null) {
+	            return this.product.getPrice();
+	        }
+	        return BigDecimal.ZERO; // Trả về 0 nếu product là null để tránh NullPointerException
+	    }
 }

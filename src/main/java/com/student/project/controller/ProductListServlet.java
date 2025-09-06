@@ -32,13 +32,43 @@ public class ProductListServlet extends HttpServlet {
         String keyword = req.getParameter("keyword");
         String brandIdStr = req.getParameter("brandId");
         String categoryIdStr = req.getParameter("categoryId");
+        String minPriceStr = req.getParameter("minPrice");
+        String maxPriceStr = req.getParameter("maxPrice");
+        String sizeStr = req.getParameter("size");
+        String color = req.getParameter("color");
+        String status = req.getParameter("status");
 
-        // Convert sang Long (nếu có)
+        String pageStr = req.getParameter("page");
+        String pageSizeStr = req.getParameter("pageSize");
+
+        // Convert dữ liệu
         Long brandId = (brandIdStr != null && !brandIdStr.isEmpty()) ? Long.parseLong(brandIdStr) : null;
         Long categoryId = (categoryIdStr != null && !categoryIdStr.isEmpty()) ? Long.parseLong(categoryIdStr) : null;
+        Double minPrice = (minPriceStr != null && !minPriceStr.isEmpty()) ? Double.parseDouble(minPriceStr) : null;
+        Double maxPrice = (maxPriceStr != null && !maxPriceStr.isEmpty()) ? Double.parseDouble(maxPriceStr) : null;
+        Integer size = (sizeStr != null && !sizeStr.isEmpty()) ? Integer.parseInt(sizeStr) : null;
 
-        // Lấy danh sách sản phẩm (lọc theo keyword, brandId, categoryId, chỉ ACTIVE)
-        List<Product> productList = productService.searchProducts(keyword, brandId, categoryId, "ACTIVE", 1, 100);
+        int page = (pageStr != null && !pageStr.isEmpty()) ? Integer.parseInt(pageStr) : 1;
+        int pageSize = (pageSizeStr != null && !pageSizeStr.isEmpty()) ? Integer.parseInt(pageSizeStr) : 20;
+
+        // Nếu không truyền status thì mặc định chỉ lấy ACTIVE
+        if (status == null || status.trim().isEmpty()) {
+            status = "ACTIVE";
+        }
+
+        // Gọi service để lấy danh sách sản phẩm
+        List<Product> productList = productService.searchProducts(
+                keyword,
+                brandId,
+                categoryId,
+                minPrice,
+                maxPrice,
+                size,
+                color,
+                status,
+                page,
+                pageSize
+        );
 
         // Lấy danh sách brands và categories cho bộ lọc
         List<Brand> brands = brandService.getAllBrands();
@@ -49,6 +79,8 @@ public class ProductListServlet extends HttpServlet {
         req.setAttribute("brands", brands);
         req.setAttribute("categories", categories);
 
+        // Trả dữ liệu cho view
         req.getRequestDispatcher("/views/product-listing.jsp").forward(req, resp);
     }
+
 }

@@ -14,6 +14,7 @@ public class AdminDashboardServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.getRequestDispatcher("/views/admin/index.jsp").forward(req, resp);
+        // Chuyển hướng đến dashboard.jsp
+        req.getRequestDispatcher("/views/admin/dashboard.jsp").forward(req, resp);
     }
 }

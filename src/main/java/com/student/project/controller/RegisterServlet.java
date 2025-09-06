@@ -22,7 +22,7 @@ public class RegisterServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         // Hiển thị trang đăng ký
-        req.getRequestDispatcher("/views/auth/register.jsp").forward(req, resp);
+        req.getRequestDispatcher("/views/register.jsp").forward(req, resp);
     }
 
     @Override
@@ -51,7 +51,7 @@ public class RegisterServlet extends HttpServlet {
         } else {
             // Nếu thất bại (email đã tồn tại), quay lại trang đăng ký với thông báo lỗi
             req.setAttribute("error", "Email đã tồn tại. Vui lòng sử dụng email khác.");
-            req.getRequestDispatcher("/views/auth/register.jsp").forward(req, resp);
+            req.getRequestDispatcher("/views/register.jsp").forward(req, resp);
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.student.project.dao;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import org.hibernate.Session;
@@ -9,6 +10,8 @@ import org.hibernate.query.Query;
 import com.student.project.config.HibernateUtil;
 import com.student.project.model.Product;
 import com.student.project.model.ProductDetail;
+
+//import jakarta.persistence.NoResultException;
 
 public class ProductDAO implements IProductDAO {
 
@@ -181,9 +184,10 @@ public class ProductDAO implements IProductDAO {
     
     
     @Override
-    public List<Product> searchProducts(String keyword, Long brandId, Long categoryId, String status, int page, int pageSize) {
+    public List<Product> searchProducts(String keyword, Long brandId, Long categoryId, Double minPrice, Double maxPrice, Integer size, String color, String status, int page, int pageSize) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            StringBuilder hql = new StringBuilder("FROM Product p WHERE 1=1");
+            // Sử dụng DISTINCT để tránh trùng lặp sản phẩm khi JOIN
+            StringBuilder hql = new StringBuilder("SELECT DISTINCT p FROM Product p JOIN p.productDetails pd WHERE p.isDeleted = false");
 
             if (keyword != null && !keyword.trim().isEmpty()) {
                 hql.append(" AND lower(p.name) LIKE :keyword");
@@ -193,6 +197,18 @@ public class ProductDAO implements IProductDAO {
             }
             if (categoryId != null) {
                 hql.append(" AND p.category.id = :categoryId");
+            }
+            if (minPrice != null) {
+                hql.append(" AND p.price >= :minPrice");
+            }
+            if (maxPrice != null) {
+                hql.append(" AND p.price <= :maxPrice");
+            }
+            if (size != null) {
+                hql.append(" AND pd.size = :size");
+            }
+            if (color != null && !color.trim().isEmpty()) {
+                hql.append(" AND pd.color = :color");
             }
             if (status != null && !status.trim().isEmpty()) {
                 hql.append(" AND p.status = :status");
@@ -209,14 +225,61 @@ public class ProductDAO implements IProductDAO {
             if (categoryId != null) {
                 query.setParameter("categoryId", categoryId);
             }
+            if (minPrice != null) {
+                query.setParameter("minPrice", BigDecimal.valueOf(minPrice));
+            }
+            if (maxPrice != null) {
+                query.setParameter("maxPrice", BigDecimal.valueOf(maxPrice));
+            }
+            if (size != null) {
+                query.setParameter("size", size);
+            }
+            if (color != null && !color.trim().isEmpty()) {
+                query.setParameter("color", color);
+            }
             if (status != null && !status.trim().isEmpty()) {
-                query.setParameter("status", status);
+                query.setParameter("status", Product.ProductStatus.valueOf(status.toUpperCase()));
             }
 
             query.setFirstResult((page - 1) * pageSize);
             query.setMaxResults(pageSize);
 
             return query.list();
+        }
+    }
+    
+    @Override
+    public List<String> findDistinctColors(Long productId) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            String hql = "SELECT DISTINCT pd.color FROM ProductDetail pd WHERE pd.product.id = :productId ORDER BY pd.color";
+            return session.createQuery(hql, String.class)
+                          .setParameter("productId", productId)
+                          .list();
+        }
+    }
+
+    @Override
+    public List<Integer> findDistinctSizes(Long productId) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            String hql = "SELECT DISTINCT pd.size FROM ProductDetail pd WHERE pd.product.id = :productId ORDER BY pd.size";
+            return session.createQuery(hql, Integer.class)
+                          .setParameter("productId", productId)
+                          .list();
+        }
+    }
+    
+    @Override
+    public ProductDetail findProductDetailByProductIdAndSizeAndColor(Long productId, int size, String color) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            String hql = "FROM ProductDetail pd WHERE pd.product.id = :productId AND pd.size = :size AND pd.color = :color";
+            return session.createQuery(hql, ProductDetail.class)
+                          .setParameter("productId", productId)
+                          .setParameter("size", size)
+                          .setParameter("color", color)
+                          .uniqueResult(); // Trả về một kết quả duy nhất hoặc null
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
         }
     }
 }

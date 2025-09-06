@@ -6,11 +6,12 @@
     <meta charset="UTF-8">
     <title>${product.name}</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/templates/shopper/css/theme.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         .product-container {
-            margin-top: 50px;
+            margin-top: 60px;
+            margin-bottom: 60px;
         }
         .product-image {
             max-width: 80%;
@@ -18,12 +19,17 @@
             object-fit: contain;
             margin: 0 auto;
             display: block;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            border: 1px solid #ddd;
+            padding: 8px;
+            background: #fff;
         }
         .product-title {
-            font-weight: 600;
+            font-weight: 700;
+            font-size: 24px;
             margin-bottom: 15px;
+            color: #1d3557;
         }
         .product-price {
             color: #e63946;
@@ -37,21 +43,32 @@
         .product-description {
             margin: 15px 0;
             color: #333;
+            line-height: 1.6;
         }
         .btn-buy {
             background-color: #1d3557;
             border: none;
-            padding: 10px 20px;
+            padding: 10px 24px;
             font-size: 16px;
+            font-weight: 500;
             border-radius: 8px;
             transition: 0.3s;
+            color: #fff;
         }
         .btn-buy:hover {
             background-color: #457b9d;
+            color: #fff;
+        }
+        .form-group label {
+            font-weight: 600;
+            color: #1d3557;
         }
     </style>
 </head>
 <body>
+    <!-- Header -->
+    <jsp:include page="common/header.jsp"/>
+
     <div class="container product-container">
         <c:if test="${product != null}">
             <div class="row">
@@ -67,6 +84,38 @@
                     <h3 class="product-title">${product.name}</h3>
                     <h4 class="product-price">${String.format("%,.0f", product.price)} ₫</h4>
                     
+                    <%-- Đoạn mã đã thêm vào đây --%>
+                    <c:if test="${param.addSuccess == 'true'}">
+                        <div class="alert alert-success" role="alert">
+                            Đã thêm sản phẩm vào giỏ hàng thành công!
+                        </div>
+                    </c:if>
+                    <c:if test="${param.error == 'variant_not_found'}">
+                        <div class="alert alert-danger" role="alert">
+                            Thêm sản phẩm thất bại. Biến thể sản phẩm (size/màu) không tồn tại.
+                        </div>
+                    </c:if>
+                    <c:if test="${param.error == 'insufficient_stock'}">
+                        <div class="alert alert-danger" role="alert">
+                            Thêm sản phẩm thất bại. Số lượng yêu cầu vượt quá số lượng tồn kho.
+                        </div>
+                    </c:if>
+                    <c:if test="${param.error == 'add_failed'}">
+                        <div class="alert alert-danger" role="alert">
+                            Thêm sản phẩm vào giỏ thất bại. Vui lòng thử lại.
+                        </div>
+                    </c:if>
+                    <c:if test="${param.error == 'invalid_parameters'}">
+                        <div class="alert alert-danger" role="alert">
+                            Tham số không hợp lệ. Vui lòng kiểm tra lại.
+                        </div>
+                    </c:if>
+                    <c:if test="${param.error == 'system_error'}">
+                        <div class="alert alert-danger" role="alert">
+                            Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.
+                        </div>
+                    </c:if>
+                    
                     <p class="product-details">
                         <strong>Thương hiệu:</strong> ${product.brand.name} <br>
                         <strong>Danh mục:</strong> ${product.category.name}
@@ -79,33 +128,61 @@
                     <hr>
 
                     <!-- Form chọn size và mua -->
-                    <form action="${pageContext.request.contextPath}/add-to-cart" method="post">
-                        <input type="hidden" name="productId" value="${product.id}">
-    
-					    <div class="form-group">
-					        <label for="quantity">SỐ LƯỢNG:</label>
-					        <input type="number" name="quantity" class="form-control" value="1" min="1" style="max-width: 100px;">
+					<form action="${pageContext.request.contextPath}/add-to-cart" method="post" id="addToCartForm">
+					    <input type="hidden" name="productId" value="${product.id}">
+					
+					    <input type="hidden" name="action" id="formAction" value="addToCart">
+					
+					    <div class="form-group mb-3">
+					        <label for="size" class="fw-bold">SIZE:</label>
+					        <select name="size" class="form-select" style="max-width: 200px;" required>
+					            <option value="" disabled selected>Chọn size</option>
+					            <c:forEach var="size" items="${availableSizes}">
+					                <option value="${size}">${size}</option>
+					            </c:forEach>
+					        </select>
 					    </div>
-                        <div class="form-group mb-3">
-                            <label for="size">SIZE:</label>
-                            <select class="form-control" id="size" style="max-width: 120px;">
-                                <option>37</option>
-                                <option>38</option>
-                                <option>39</option>
-                                <option>40</option>
-                                <option>41</option>
-                                <option>42</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-buy">CHỌN MUA</button>
-                    </form>
+					
+					    <div class="form-group mb-4">
+					        <label for="color" class="fw-bold">MÀU SẮC:</label>
+					        <select name="color" class="form-select" style="max-width: 200px;" required>
+					            <option value="" disabled selected>Chọn màu sắc</option>
+					            <c:forEach var="color" items="${availableColors}">
+					                <option value="${color}">${color}</option>
+					            </c:forEach>
+					        </select>
+					    </div>
+					
+					    <div class="form-group mb-4">
+					        <label for="quantity" class="fw-bold">SỐ LƯỢNG:</label>
+					        <input type="number" name="quantity" class="form-control" value="1" min="1" style="max-width: 120px;">
+					    </div>
+					
+					    <div class="d-flex align-items-center">
+					        <button type="submit" class="btn btn-primary me-2" onclick="setAction('buyNow')">
+					            <i class="fa fa-shopping-bag"></i> MUA NGAY
+					        </button>
+					        <button type="submit" class="btn btn-outline-primary" onclick="setAction('addToCart')">
+					            <i class="fa fa-cart-plus"></i> Thêm vào giỏ
+					        </button>
+					    </div>
+					</form>
                 </div>
             </div>
         </c:if>
 
         <c:if test="${product == null}">
-            <p>Không tìm thấy sản phẩm.</p>
+            <p class="text-center mt-5">Không tìm thấy sản phẩm.</p>
         </c:if>
     </div>
+
+    <!-- Footer -->
+    <jsp:include page="common/footer.jsp"/>
 </body>
+
+<script>
+    function setAction(actionType) {
+        document.getElementById('formAction').value = actionType;
+    }
+</script>
 </html>

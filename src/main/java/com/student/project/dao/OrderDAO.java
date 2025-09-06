@@ -1,38 +1,42 @@
 package com.student.project.dao;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.hibernate.query.Query;
+import org.hibernate.resource.transaction.spi.TransactionStatus; // Import này
 
 import com.student.project.config.HibernateUtil;
 import com.student.project.model.Order;
-import com.student.project.model.OrderDetail;
 
 public class OrderDAO implements IOrderDAO {
 
+    // Hợp nhất insertOrder và create thành một phương thức tạo chính
     @Override
-    public Long insertOrder(Order order) {
+    public Order create(Order order) { // Đổi kiểu trả về thành Order
         Transaction transaction = null;
-        Long orderId = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             transaction = session.beginTransaction();
             
-            // Nhờ có CascadeType.ALL, khi lưu Order, các OrderDetail cũng sẽ được tự động lưu theo.
+            // Persist Order. Nhờ CascadeType.ALL, các OrderDetail cũng sẽ được lưu.
             session.persist(order);
-            orderId = order.getId(); // Lấy ID ngay sau khi persist
             
             transaction.commit();
+            return order; // Trả về đối tượng Order đã được persist
         } catch (Exception e) {
-            if (transaction != null) {
-                transaction.rollback();
+            if (transaction != null && transaction.getStatus() == TransactionStatus.ACTIVE || transaction.getStatus() == TransactionStatus.MARKED_ROLLBACK) {
+                 transaction.rollback(); // Chỉ rollback nếu transaction còn active hoặc đã bị đánh dấu lỗi
             }
             e.printStackTrace();
+            // Ném lại ngoại lệ để Service có thể xử lý, hoặc trả về null như hiện tại
+            // Tốt hơn là ném lại, để tầng Service có thể thông báo lỗi chi tiết hơn.
+            throw new RuntimeException("Error creating order: " + e.getMessage(), e); // Ném lại RuntimeException
         }
-        return orderId;
     }
     
+    // Các phương thức khác giữ nguyên
     @Override
     public List<Order> findAll(int pageNumber, int pageSize) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
@@ -52,36 +56,40 @@ public class OrderDAO implements IOrderDAO {
         }
     }
     
-
-	@Override
-	public Order findById(long id) {
-	    try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-	        // Sử dụng nhiều JOIN FETCH để tải tất cả các đối tượng liên quan
-	        String hql = "FROM Order o " +
-	                     "LEFT JOIN FETCH o.orderDetails od " +
-	                     "LEFT JOIN FETCH od.productDetail pd " +
-	                     "LEFT JOIN FETCH pd.product p " +
-	                     "WHERE o.id = :orderId";
-	        
-	        return session.createQuery(hql, Order.class)
-	                      .setParameter("orderId", id)
-	                      .uniqueResult(); 
-	    } catch (Exception e) {
-	        e.printStackTrace();
-	        return null;
-	    }
-	}
+    @Override
+    public Order findById(long id) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            // Sử dụng nhiều JOIN FETCH để tải tất cả các đối tượng liên quan
+            // Đảm bảo tên thuộc tính khớp: orderDetails
+            String hql = "SELECT o FROM Order o " +
+                         "LEFT JOIN FETCH o.orderDetails od " + // orderDetails từ Order.java
+                         "LEFT JOIN FETCH od.productDetail pd " +
+                         "LEFT JOIN FETCH pd.product p " +
+                         "WHERE o.id = :orderId";
+            
+            // Sử dụng uniqueResult() an toàn hơn getSingleResult() khi có thể không có kết quả
+            return session.createQuery(hql, Order.class)
+                          .setParameter("orderId", id)
+                          .uniqueResult(); 
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 
     @Override
     public void update(Order order) {
-        Transaction tx = null;
+        Transaction transaction = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            tx = session.beginTransaction();
-            session.update(order);
-            tx.commit();
+            transaction = session.beginTransaction();
+            session.merge(order);
+            transaction.commit();
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (transaction != null && transaction.getStatus().canRollback()) { // canRollback() là tốt
+                transaction.rollback();
+            }
             e.printStackTrace();
+            throw new RuntimeException("Error updating order: " + e.getMessage(), e); // Ném lại
         }
     }
 
@@ -92,12 +100,13 @@ public class OrderDAO implements IOrderDAO {
             tx = session.beginTransaction();
             Order order = session.get(Order.class, id);
             if (order != null) {
-                session.delete(order);
+                session.remove(order); // Sử dụng remove thay vì delete cho JPA/Hibernate 6
             }
             tx.commit();
         } catch (Exception e) {
             if (tx != null) tx.rollback();
             e.printStackTrace();
+            throw new RuntimeException("Error deleting order: " + e.getMessage(), e); // Ném lại
         }
     }
     
@@ -179,6 +188,18 @@ public class OrderDAO implements IOrderDAO {
             }
 
             return query.getSingleResult();
+        }
+    }
+    
+    @Override
+    public List<Order> findByUserId(Long userId) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery("FROM Order o WHERE o.user.id = :userId ORDER BY o.createdAt DESC", Order.class)
+                          .setParameter("userId", userId)
+                          .list();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
         }
     }
 }

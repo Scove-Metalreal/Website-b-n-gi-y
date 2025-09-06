@@ -45,5 +45,20 @@ public interface IProductService {
     
     void updateProduct(Product product);
     
-    List<Product> searchProducts(String keyword, Long brandId, Long categoryId, String status, int page, int pageSize);
+    List<Product> searchProducts( 
+    		String keyword,
+            Long brandId,
+            Long categoryId,
+            Double minPrice,
+            Double maxPrice,
+            Integer size,
+            String color,
+            String status,
+            int page,
+            int pageSize);
+    
+    List<String> findDistinctColorsByProductId(Long productId);
+    List<Integer> findDistinctSizesByProductId(Long productId);
+    ProductDetail findByProductIdAndSizeAndColor(Long productId, int size, String color);
+    
 }

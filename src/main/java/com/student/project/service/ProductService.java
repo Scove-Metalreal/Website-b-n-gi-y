@@ -93,7 +93,44 @@ public class ProductService implements IProductService {
     }
     
     @Override
-    public List<Product> searchProducts(String keyword, Long brandId, Long categoryId, String status, int page, int pageSize) {
-        return productDAO.searchProducts(keyword, brandId, categoryId, status, page, pageSize);
+    public List<Product> searchProducts(
+            String keyword,
+            Long brandId,
+            Long categoryId,
+            Double minPrice,
+            Double maxPrice,
+            Integer size,
+            String color,
+            String status,
+            int page,
+            int pageSize
+    ) {
+        return productDAO.searchProducts(
+                keyword,
+                brandId,
+                categoryId,
+                minPrice,
+                maxPrice,
+                size,
+                color,
+                status,
+                page,
+                pageSize
+        );
+    }
+    
+    @Override
+    public List<String> findDistinctColorsByProductId(Long productId) {
+        return productDAO.findDistinctColors(productId);
+    }
+
+    @Override
+    public List<Integer> findDistinctSizesByProductId(Long productId) {
+        return productDAO.findDistinctSizes(productId);
+    }
+    
+    @Override
+    public ProductDetail findByProductIdAndSizeAndColor(Long productId, int size, String color) {
+        return productDAO.findProductDetailByProductIdAndSizeAndColor(productId, size, color);
     }
 }
